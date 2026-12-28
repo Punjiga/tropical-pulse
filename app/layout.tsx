@@ -9,9 +9,7 @@ const _quicksand = Quicksand({ subsets: ["latin"], weight: ["400", "500", "600",
 const _nunito = Nunito({ subsets: ["latin"], weight: ["400", "500", "600", "700"] })
 
 export const metadata: Metadata = {
-  title: "TROPICAL PULSE | Los Smoothies más Frescos y Naturales de Costa Rica",
-  description:
-    "Disfruta de la explosión tropical de TROPICAL PULSE. Smoothies 100% naturales, bowls energéticos y bebidas personalizadas en Costa Rica. ¡Vive la experiencia Fresh!",
+  // LanguageProvider renders the localized title and description, including during SSR.
   keywords: ["smoothies costa rica", "bebidas naturales", "tropical pulse", "smoothies saludables", "jugos frescos", "batidos naturales"],
   authors: [{ name: "SR STUDIO", url: "https://srstudio.vercel.app" }],
   openGraph: {

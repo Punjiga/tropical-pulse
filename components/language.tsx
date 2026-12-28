@@ -27,9 +27,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language
-    const originalTitle = document.title
-    if (language === "en") document.title = "TROPICAL PULSE | Fresh, Natural Smoothies in Costa Rica"
-    return () => { document.title = originalTitle }
   }, [language])
 
   function toggle() {
@@ -46,7 +43,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return language === "en" ? english[phrase] : phrase
   }
 
-  return <LanguageContext.Provider value={{ language, toggle, t }}>{children}</LanguageContext.Provider>
+  const title = language === "en"
+    ? "TROPICAL PULSE | Fresh, Natural Smoothies in Costa Rica"
+    : "TROPICAL PULSE | Los Smoothies más Frescos y Naturales de Costa Rica"
+  const description = language === "en"
+    ? "Discover Tropical Pulse in Costa Rica. Browse fresh fruit smoothies, build a custom drink and try the interactive cart."
+    : "Descubrí Tropical Pulse en Costa Rica. Explorá el menú de smoothies de fruta fresca, personalizá tu bebida y probá el carrito interactivo."
+
+  return (
+    <LanguageContext.Provider value={{ language, toggle, t }}>
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      {children}
+    </LanguageContext.Provider>
+  )
 }
 
 export function useLanguage() {
