@@ -1,6 +1,8 @@
 "use client"
 
+import { useLanguage } from "./language"
 import type React from "react"
+import type { Phrase } from "@/lib/translations"
 
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -16,10 +18,11 @@ interface CheckoutFormProps {
 type Step = "info" | "payment" | "confirmation"
 
 export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
+  const { t } = useLanguage()
   const [step, setStep] = useState<Step>("info")
   const [isLoading, setIsLoading] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("card")
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Partial<Record<string, Phrase>>>({})
 
   // Shipping logic
   const shippingCost = total >= 10000 ? 0 : 2000
@@ -53,7 +56,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
   }, [paymentAmount, grandTotal, cashOption])
 
   const validateInfo = () => {
-    const newErrors: Record<string, string> = {}
+    const newErrors: Partial<Record<string, Phrase>> = {}
     if (!formData.name.trim()) newErrors.name = "Nombre requerido"
     if (!formData.email.trim()) newErrors.email = "Email requerido"
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = "Email inválido"
@@ -65,7 +68,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
 
   const validatePayment = () => {
     if (paymentMethod === "card") {
-      const newErrors: Record<string, string> = {}
+      const newErrors: Partial<Record<string, Phrase>> = {}
       if (!formData.cardNumber.trim()) newErrors.cardNumber = "Requerido"
       if (!formData.cardExpiry.trim()) newErrors.cardExpiry = "Requerido"
       if (!formData.cardCvv.trim()) newErrors.cardCvv = "Requerido"
@@ -134,7 +137,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
     if (errors[e.target.name]) {
-      setErrors((prev) => ({ ...prev, [e.target.name]: "" }))
+      setErrors((prev) => ({ ...prev, [e.target.name]: undefined }))
     }
   }
 
@@ -142,6 +145,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
     <div className="flex h-full flex-col">
       <div className="mb-6 flex items-center justify-between">
         <motion.button
+          aria-label={t("Volver")}
           onClick={step === "info" ? onBack : () => setStep("info")}
           className="cursor-pointer rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           whileHover={{ scale: 1.1 }}
@@ -150,10 +154,13 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
           <ChevronLeft className="h-5 w-5" />
         </motion.button>
         <span className="text-sm font-medium text-muted-foreground">
-          Paso {step === "info" ? 1 : step === "payment" ? 2 : 3} de 3
+          {t("Paso")} {step === "info" ? 1 : step === "payment" ? 2 : 3} {t("de")} 3
         </span>
       </div>
 
+      <p className="mb-4 rounded-lg bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground">
+        {t("Demo. Usa datos ficticios. No ingreses datos reales de tarjeta ni hagas transferencias.")}
+      </p>
       <AnimatePresence mode="wait">
         {step === "info" && (
           <motion.form
@@ -162,9 +169,11 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             onSubmit={handleInfoSubmit}
+            noValidate
+            autoComplete="off"
             className="flex flex-1 flex-col space-y-4"
           >
-            <h3 className="mb-2 font-serif text-xl font-bold text-card-foreground">Información de Entrega</h3>
+            <h3 className="mb-2 font-serif text-xl font-bold text-card-foreground">{t("Información de Entrega")}</h3>
 
             <div className="space-y-4">
               <div>
@@ -175,9 +184,10 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                   onChange={handleChange}
                   className={`w-full rounded-lg border bg-card px-4 py-3 text-card-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${errors.name ? "border-destructive" : "border-input"
                     }`}
-                  placeholder="Nombre completo"
+                  aria-label={t("Nombre completo")}
+                  placeholder={t("Nombre completo")}
                 />
-                {errors.name && <p className="mt-1 text-xs text-destructive">{errors.name}</p>}
+                {errors.name && <p className="mt-1 text-xs text-destructive">{t(errors.name)}</p>}
               </div>
 
               <div>
@@ -188,9 +198,10 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                   onChange={handleChange}
                   className={`w-full rounded-lg border bg-card px-4 py-3 text-card-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${errors.email ? "border-destructive" : "border-input"
                     }`}
-                  placeholder="Email"
+                  aria-label={t("Email")}
+                  placeholder={t("Email")}
                 />
-                {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email}</p>}
+                {errors.email && <p className="mt-1 text-xs text-destructive">{t(errors.email)}</p>}
               </div>
 
               <div>
@@ -201,9 +212,10 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                   onChange={handleChange}
                   className={`w-full rounded-lg border bg-card px-4 py-3 text-card-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${errors.phone ? "border-destructive" : "border-input"
                     }`}
-                  placeholder="Teléfono"
+                  aria-label={t("Teléfono")}
+                  placeholder={t("Teléfono")}
                 />
-                {errors.phone && <p className="mt-1 text-xs text-destructive">{errors.phone}</p>}
+                {errors.phone && <p className="mt-1 text-xs text-destructive">{t(errors.phone)}</p>}
               </div>
 
               <div>
@@ -214,9 +226,10 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                   onChange={handleChange}
                   className={`w-full rounded-lg border bg-card px-4 py-3 text-card-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${errors.address ? "border-destructive" : "border-input"
                     }`}
-                  placeholder="Dirección exacta"
+                  aria-label={t("Dirección exacta")}
+                  placeholder={t("Dirección exacta")}
                 />
-                {errors.address && <p className="mt-1 text-xs text-destructive">{errors.address}</p>}
+                {errors.address && <p className="mt-1 text-xs text-destructive">{t(errors.address)}</p>}
               </div>
 
               <div>
@@ -226,7 +239,8 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                   onChange={handleChange}
                   rows={2}
                   className="w-full rounded-lg border border-input bg-card px-4 py-3 text-card-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Notas adicionales (opcional)"
+                  aria-label={t("Notas adicionales (opcional)")}
+                  placeholder={t("Notas adicionales (opcional)")}
                 />
               </div>
             </div>
@@ -238,8 +252,8 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                 <span>₡{total.toLocaleString()}</span>
               </div>
               <div className="mb-2 flex justify-between text-sm text-muted-foreground">
-                <span>Envío ({total >= 10000 ? "Gratis" : "GAM"}):</span>
-                <span>{shippingCost === 0 ? "¡Gratis!" : `₡${shippingCost.toLocaleString()}`}</span>
+                <span>{t("Envío")} ({total >= 10000 ? t("Gratis") : "GAM"}):</span>
+                <span>{shippingCost === 0 ? t("¡Gratis!") : `₡${shippingCost.toLocaleString()}`}</span>
               </div>
               <div className="mb-4 flex items-center justify-between">
                 <span className="text-lg font-medium text-card-foreground">Total:</span>
@@ -252,7 +266,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                Continuar al Pago
+                {t("Continuar al Pago")}
               </motion.button>
             </div>
           </motion.form>
@@ -266,13 +280,13 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
             exit={{ opacity: 0, x: -20 }}
             className="flex flex-1 flex-col"
           >
-            <h3 className="mb-6 font-serif text-xl font-bold text-card-foreground">Método de Pago</h3>
+            <h3 className="mb-6 font-serif text-xl font-bold text-card-foreground">{t("Método de Pago")}</h3>
 
             <div className="mb-6 space-y-3">
               {[
-                { id: "card", label: "Tarjeta", icon: CreditCard },
+                { id: "card", label: t("Tarjeta"), icon: CreditCard },
                 { id: "sinpe", label: "SINPE Móvil", icon: Smartphone },
-                { id: "cash", label: "Efectivo", icon: Banknote },
+                { id: "cash", label: t("Efectivo"), icon: Banknote },
               ].map((method) => (
                 <motion.div
                   key={method.id}
@@ -313,6 +327,8 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                     <input
                       type="text"
                       name="cardNumber"
+                      autoComplete="off"
+                      aria-label={t("Número de tarjeta ficticio")}
                       value={formData.cardNumber}
                       onChange={handleChange}
                       maxLength={19}
@@ -326,18 +342,22 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                       <input
                         type="text"
                         name="cardExpiry"
+                        autoComplete="off"
+                        aria-label={t("Vencimiento ficticio")}
                         value={formData.cardExpiry}
                         onChange={handleChange}
                         maxLength={5}
                         className={`w-full rounded-lg border bg-card px-4 py-3 text-card-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${errors.cardExpiry ? "border-destructive" : "border-input"
                           }`}
-                        placeholder="MM/YY"
+                        placeholder={t("MM/AA")}
                       />
                     </div>
                     <div className="flex-1">
                       <input
                         type="text"
                         name="cardCvv"
+                        autoComplete="off"
+                        aria-label={t("CVV ficticio")}
                         value={formData.cardCvv}
                         onChange={handleChange}
                         maxLength={4}
@@ -347,7 +367,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                       />
                     </div>
                   </div>
-                  {Object.keys(errors).length > 0 && <p className="text-xs text-destructive">Por favor complete los datos de la tarjeta</p>}
+                  {Object.values(errors).some(Boolean) && <p className="text-xs text-destructive">{t("Por favor complete los datos de la tarjeta")}</p>}
                 </motion.div>
               )}
 
@@ -359,11 +379,9 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                   exit={{ opacity: 0, height: 0 }}
                   className="rounded-lg bg-secondary p-4 text-sm"
                 >
-                  <p className="mb-2 font-medium">Realiza tu SINPE Móvil al:</p>
-                  <p className="mb-2 text-lg font-bold text-primary">+506 8888-8888</p>
+                  <p className="mb-2 font-medium">{t("Simulación de SINPE Móvil")}</p>
                   <p className="text-muted-foreground">
-                    A nombre de Tropical Pulse. Por favor envía el comprobante por WhatsApp al mismo número para confirmar tu
-                    pedido.
+                    {t("Continúa sin transferir dinero ni enviar comprobantes.")}
                   </p>
                 </motion.div>
               )}
@@ -387,7 +405,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                         : "border-border text-muted-foreground hover:border-primary/50"
                         }`}
                     >
-                      Monto Exacto
+                      {t("Monto Exacto")}
                     </button>
                     <button
                       onClick={() => setCashOption("change")}
@@ -396,14 +414,14 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                         : "border-border text-muted-foreground hover:border-primary/50"
                         }`}
                     >
-                      Pagar con...
+                      {t("Pagar con...")}
                     </button>
                   </div>
 
                   {cashOption === "exact" ? (
                     <div className="flex items-start gap-2 rounded-lg bg-orange-100 p-3 text-xs text-orange-800 dark:bg-orange-900/30 dark:text-orange-200">
                       <AlertCircle className="h-4 w-4 shrink-0" />
-                      <p>Por favor ten listo el monto exacto para entregar al repartidor.</p>
+                      <p>{t("Por favor ten listo el monto exacto para entregar al repartidor.")}</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -416,14 +434,15 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                         }}
                         className={`w-full rounded-lg border bg-card px-4 py-3 text-card-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${errors.paymentAmount ? "border-destructive" : "border-input"
                           }`}
-                        placeholder="¿Con cuánto vas a pagar?"
+                        aria-label={t("¿Con cuánto vas a pagar?")}
+                        placeholder={t("¿Con cuánto vas a pagar?")}
                       />
-                      {errors.paymentAmount && <p className="text-xs text-destructive">{errors.paymentAmount}</p>}
+                      {errors.paymentAmount && <p className="text-xs text-destructive">{t(errors.paymentAmount)}</p>}
                       {changeAmount > 0 && (
                         <div className="rounded-lg bg-secondary p-3 text-center">
-                          <p className="text-xs text-muted-foreground">El repartidor debe darte:</p>
+                          <p className="text-xs text-muted-foreground">{t("El repartidor debe darte:")}</p>
                           <p className="text-lg font-bold text-primary">₡{changeAmount.toLocaleString()}</p>
-                          <p className="text-xs text-muted-foreground">de vuelto</p>
+                          <p className="text-xs text-muted-foreground">{t("de vuelto")}</p>
                         </div>
                       )}
                     </div>
@@ -438,11 +457,11 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                 <span>₡{total.toLocaleString()}</span>
               </div>
               <div className="mb-2 flex justify-between text-sm text-muted-foreground">
-                <span>Envío:</span>
-                <span>{shippingCost === 0 ? "¡Gratis!" : `₡${shippingCost.toLocaleString()}`}</span>
+                <span>{t("Envío")}:</span>
+                <span>{shippingCost === 0 ? t("¡Gratis!") : `₡${shippingCost.toLocaleString()}`}</span>
               </div>
               <div className="mb-4 flex items-center justify-between">
-                <span className="text-lg font-medium text-card-foreground">Total a pagar:</span>
+                <span className="text-lg font-medium text-card-foreground">{t("Total a pagar:")}</span>
                 <span className="font-serif text-2xl font-bold text-primary">₡{grandTotal.toLocaleString()}</span>
               </div>
               <motion.button
@@ -455,10 +474,10 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
                 {isLoading ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    Procesando...
+                    {t("Procesando...")}
                   </>
                 ) : (
-                  "Confirmar Pedido"
+                  t("Simular pedido")
                 )}
               </motion.button>
             </div>
@@ -480,19 +499,19 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
             >
               <Check className="h-10 w-10" />
             </motion.div>
-            <h3 className="mb-2 font-serif text-2xl font-bold text-card-foreground">¡Pedido Confirmado!</h3>
+            <h3 className="mb-2 font-serif text-2xl font-bold text-card-foreground">{t("¡Simulación completada!")}</h3>
             <p className="mb-2 max-w-[250px] text-muted-foreground">
-              Gracias por tu compra, {formData.name.split(" ")[0]}.
+              {t("Gracias por probar la demo,")} {formData.name.split(" ")[0]}.
             </p>
             {/* Payment Specific Confirmation Notes */}
             {paymentMethod === "sinpe" && (
               <p className="mb-6 max-w-[280px] rounded-lg bg-blue-50 p-3 text-xs text-blue-700 dark:bg-blue-900/30 dark:text-blue-200">
-                Recordá enviar tu comprobante SINPE al WhatsApp <strong>+506 8888-8888</strong>.
+                {t("No se realizó ninguna transferencia.")}
               </p>
             )}
             {paymentMethod === "cash" && cashOption === "change" && (
               <p className="mb-6 max-w-[280px] rounded-lg bg-orange-50 p-3 text-xs text-orange-700 dark:bg-orange-900/30 dark:text-orange-200">
-                El repartidor llevará <strong>₡{changeAmount.toLocaleString()}</strong> de cambio.
+                {t("Vuelto estimado")} <strong>₡{changeAmount.toLocaleString()}</strong>
               </p>
             )}
 
@@ -502,7 +521,7 @@ export function CheckoutForm({ onBack, onSuccess, total }: CheckoutFormProps) {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              Volver al Inicio
+              {t("Volver al Inicio")}
             </motion.button>
           </motion.div>
         )}

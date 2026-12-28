@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Quicksand, Nunito } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { LanguageProvider } from "@/components/language"
 import "./globals.css"
 
 const _quicksand = Quicksand({ subsets: ["latin"], weight: ["400", "500", "600", "700"] })
@@ -46,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="es" className="scroll-smooth">
       <body className="font-sans antialiased">
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
         <Analytics />
       </body>
     </html>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage, Translated } from "./language"
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useCart } from "./cart-context"
@@ -142,12 +143,13 @@ const menuItems = [
     color: "#F3E5AB",
     category: "Proteína",
   },
-]
+] as const
 
-const categories = ["Todos", "Detox", "Energía", "Proteína"]
+const categories = ["Todos", "Detox", "Energía", "Proteína"] as const
 
 export function MenuSection() {
-  const [activeCategory, setActiveCategory] = useState("Todos")
+  const { language, t } = useLanguage()
+  const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>("Todos")
   const [visibleCount, setVisibleCount] = useState(6)
   const { addItem } = useCart()
   const { toast } = useToast()
@@ -185,7 +187,7 @@ export function MenuSection() {
   // canCollapse logic: if mobile, show 'see less' if > 3. If desktop, if > 6.
   const canCollapse = visibleCount > (isMobile ? 3 : 6)
 
-  const handleAddToCart = (item: (typeof menuItems)[0]) => {
+  const handleAddToCart = (item: (typeof menuItems)[number]) => {
     addItem({
       id: item.id,
       name: item.name,
@@ -205,8 +207,8 @@ export function MenuSection() {
             {item.emoji}
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-base">¡Agregado con éxito!</span>
-            <span className="text-sm text-foreground/80">{item.name} está en tu carrito.</span>
+            <span className="font-bold text-base"><Translated phrase="¡Agregado con éxito!" /></span>
+            <span className="text-sm text-foreground/80">{item.name} <Translated phrase="está en tu carrito." /></span>
           </div>
         </div>
       ),
@@ -242,10 +244,14 @@ export function MenuSection() {
           className="mb-12 text-center"
         >
           <h2 className="font-serif text-3xl font-bold text-foreground md:text-5xl">
-            Menú <span className="text-accent">Completo</span>
+            {language === "es" ? (
+              <>Menú <span className="text-accent">Completo</span></>
+            ) : (
+              <>Full <span className="text-accent">Menu</span></>
+            )}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-foreground/70">
-            Explora nuestra variedad de smoothies frescos y deliciosos.
+            {t("Explora nuestra variedad de smoothies frescos y deliciosos.")}
           </p>
         </motion.div>
 
@@ -259,6 +265,7 @@ export function MenuSection() {
           {categories.map((category) => (
             <motion.button
               key={category}
+              aria-pressed={activeCategory === category}
               onClick={() => {
                 setActiveCategory(category)
                 setVisibleCount(isMobile ? 3 : 6)
@@ -268,7 +275,7 @@ export function MenuSection() {
                 : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                 }`}
             >
-              {category}
+              {t(category)}
             </motion.button>
           ))}
         </motion.div>
@@ -309,10 +316,10 @@ export function MenuSection() {
                       className="rounded-full px-2 py-0.5 text-xs font-medium text-accent-foreground"
                       style={{ backgroundColor: item.color }}
                     >
-                      {item.category}
+                      {t(item.category)}
                     </span>
                   </div>
-                  <p className="mb-3 text-sm text-muted-foreground">{item.description}</p>
+                  <p className="mb-3 text-sm text-muted-foreground">{t(item.description)}</p>
                   <div className="flex items-center justify-between">
                     <span className="font-serif text-lg font-bold" style={{ color: item.color }}>
                       ₡{item.price.toLocaleString()}
@@ -329,7 +336,7 @@ export function MenuSection() {
                         color: item.color
                       } as React.CSSProperties}
                     >
-                      Agregar
+                      {t("Agregar")}
                     </motion.button>
                   </div>
                 </div>
@@ -345,7 +352,7 @@ export function MenuSection() {
               onClick={handleLoadMore}
               className="btn-refreshing cursor-pointer rounded-full border-2 border-primary bg-transparent px-6 py-3 font-semibold text-primary transition-all"
             >
-              Cargar Más
+              {t("Cargar Más")}
             </motion.button>
           )}
           {canCollapse && (
@@ -353,7 +360,7 @@ export function MenuSection() {
               onClick={handleShowLess}
               className="cursor-pointer rounded-full bg-secondary px-6 py-3 font-semibold text-secondary-foreground transition-all hover:bg-secondary/80"
             >
-              Ver Menos
+              {t("Ver Menos")}
             </motion.button>
           )}
         </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage, LanguageSwitch } from "./language"
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ShoppingCart, Menu, X } from "lucide-react"
@@ -8,12 +9,13 @@ import { useCart } from "./cart-context"
 const navLinks = [
   { name: "Inicio", href: "#inicio" },
   { name: "Menú", href: "#menu" },
-  { name: "Build Your Own", href: "#build" },
-  { name: "Delivery", href: "#delivery" },
+  { name: "Arma el tuyo", href: "#build" },
+  { name: "Envíos", href: "#delivery" },
   { name: "Contacto", href: "#contacto" },
-]
+] as const
 
 export function Navigation() {
+  const { t } = useLanguage()
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { items, setIsOpen } = useCart()
@@ -33,15 +35,15 @@ export function Navigation() {
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-lg" : "bg-transparent pt-4"
         }`}
     >
-      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+      <div className="mx-auto max-w-7xl px-2 sm:px-4 lg:px-8">
         <div className="flex h-16 items-center justify-between md:h-20">
           {/* Logo */}
           <motion.a
             href="#inicio"
-            className="flex cursor-pointer items-center gap-2 font-serif text-xl font-bold text-foreground md:text-2xl"
+            className="flex cursor-pointer items-center gap-1 font-serif text-sm leading-tight font-bold text-foreground min-[380px]:text-base sm:gap-2 sm:text-xl lg:text-2xl"
           >
             <motion.span
-              className="text-2xl md:text-3xl"
+              className="text-xl sm:text-2xl lg:text-3xl"
             >
               🌴
             </motion.span>
@@ -49,20 +51,21 @@ export function Navigation() {
           </motion.a>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="hidden items-center gap-5 lg:flex xl:gap-8">
             {navLinks.map((link) => (
               <motion.a
-                key={link.name}
+                key={link.href}
                 href={link.href}
                 className="nav-link-custom font-medium text-foreground/80 transition-colors hover:text-foreground"
               >
-                {link.name}
+                {t(link.name)}
               </motion.a>
             ))}
           </div>
 
           {/* Cart & Mobile Menu */}
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <LanguageSwitch />
             <motion.button
               onClick={() => setIsOpen(true)}
               className="relative cursor-pointer rounded-full bg-primary p-2 text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg"
@@ -74,7 +77,7 @@ export function Navigation() {
               } : {}}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
-              aria-label={`Carrito con ${cartCount} items`}
+              aria-label={`${t("Carrito")} (${cartCount})`}
             >
               <ShoppingCart className="h-5 w-5" />
               <AnimatePresence>
@@ -94,9 +97,10 @@ export function Navigation() {
             {/* Mobile Menu Button */}
             <motion.button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="cursor-pointer rounded-lg p-2 text-foreground md:hidden"
+              className="cursor-pointer rounded-lg p-2 text-foreground lg:hidden"
               whileTap={{ scale: 0.95 }}
-              aria-label="Toggle menu"
+              aria-label={t("Abrir menú")}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-8 w-8" /> : <Menu className="h-8 w-8" />}
             </motion.button>
@@ -111,10 +115,11 @@ export function Navigation() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "100vh" }}
             exit={{ opacity: 0, height: 0 }}
-            className="fixed inset-0 top-0 z-[60] flex flex-col items-center justify-center bg-background/95 backdrop-blur-xl md:hidden"
+            className="fixed inset-0 top-0 z-[60] flex flex-col items-center justify-center bg-background/95 backdrop-blur-xl lg:hidden"
           >
-            {/* Close button inside modal for better UX */}
+            <div className="absolute top-8 left-8"><LanguageSwitch /></div>
             <motion.button
+              aria-label={t("Cerrar menú")}
               onClick={() => setMobileMenuOpen(false)}
               className="absolute top-8 right-8 cursor-pointer rounded-full p-2 text-foreground/80 hover:bg-secondary"
             >
@@ -132,7 +137,7 @@ export function Navigation() {
               </motion.span>
               {navLinks.map((link, index) => (
                 <motion.a
-                  key={link.name}
+                  key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full text-center cursor-pointer font-serif text-4xl font-bold text-foreground transition-all hover:text-primary hover:scale-110"
@@ -141,7 +146,7 @@ export function Navigation() {
                   transition={{ delay: 0.1 + index * 0.1 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  {link.name}
+                  {t(link.name)}
                 </motion.a>
               ))}
             </div>

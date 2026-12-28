@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage } from "./language"
 import { motion } from "framer-motion"
 import { ChevronDown } from "lucide-react"
 
@@ -14,6 +15,7 @@ const floatingFruits = [
 ]
 
 export function HeroSection() {
+  const { t } = useLanguage()
   return (
     <section
       id="inicio"
@@ -56,7 +58,7 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <span className="text-primary">Vive</span> Fresh
+            <span className="text-primary">{t("Vive")}</span> Fresh
           </motion.h1>
 
           <motion.p
@@ -65,8 +67,7 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            Descubre los smoothies más frescos y deliciosos de Costa Rica. Ingredientes naturales, sabores tropicales y
-            energía pura.
+            {t("Descubre los smoothies más frescos y deliciosos de Costa Rica. Ingredientes naturales, sabores tropicales y energía pura.")}
           </motion.p>
 
           <motion.a
@@ -76,7 +77,7 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6 }}
           >
-            <span>Ver Menú</span>
+            <span>{t("Ver Menú")}</span>
             <span className="text-xl">🍹</span>
           </motion.a>
         </motion.div>
@@ -88,7 +89,7 @@ export function HeroSection() {
         className="absolute bottom-32 left-1/2 -translate-x-1/2 cursor-pointer text-foreground/50"
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 1.5, repeat: Number.POSITIVE_INFINITY }}
-        aria-label="Scroll down"
+        aria-label={t("Ver los destacados del mes")}
       >
         <ChevronDown className="h-8 w-8" />
       </motion.a>

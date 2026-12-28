@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage, Translated } from "./language"
 import { motion } from "framer-motion"
 import { useCart } from "./cart-context"
 import { useToast } from "@/hooks/use-toast"
@@ -32,13 +33,14 @@ const manosas = [
     color: "#FF6B35",
     category: "Energía",
   },
-]
+] as const
 
 export function ManosasSection() {
-  const { addItem, setIsOpen } = useCart()
+  const { t } = useLanguage()
+  const { addItem } = useCart()
   const { toast } = useToast()
 
-  const handleAddToCart = (item: (typeof manosas)[0]) => {
+  const handleAddToCart = (item: (typeof manosas)[number]) => {
     addItem({
       id: item.id,
       name: item.name,
@@ -57,8 +59,8 @@ export function ManosasSection() {
             {item.emoji}
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-base">¡Agregado con éxito!</span>
-            <span className="text-sm text-foreground/80">{item.name} está en tu carrito.</span>
+            <span className="font-bold text-base"><Translated phrase="¡Agregado con éxito!" /></span>
+            <span className="text-sm text-foreground/80">{item.name} <Translated phrase="está en tu carrito." /></span>
           </div>
         </div>
       ),
@@ -78,10 +80,10 @@ export function ManosasSection() {
           className="mb-12 text-center md:mb-16"
         >
           <h2 className="font-serif text-3xl font-bold text-foreground md:text-5xl">
-            Las <span className="text-primary">Mañosas</span> del Mes
+            {t("Las")} <span className="text-primary">{t("Mañosas")}</span> {t("del Mes")}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-foreground/70">
-            Nuestras creaciones premium más populares. Sabores únicos que te transportarán al paraíso tropical.
+            {t("Nuestras creaciones premium más populares. Sabores únicos que te transportarán al paraíso tropical.")}
           </p>
         </motion.div>
 
@@ -118,10 +120,10 @@ export function ManosasSection() {
                     className="rounded-full px-3 py-1 text-xs font-semibold text-accent-foreground"
                     style={{ backgroundColor: item.color }}
                   >
-                    {item.category}
+                    {t(item.category)}
                   </span>
                 </div>
-                <p className="mb-4 text-sm text-muted-foreground">{item.description}</p>
+                <p className="mb-4 text-sm text-muted-foreground">{t(item.description)}</p>
                 <div className="flex items-center justify-between">
                   <span className="font-serif text-2xl font-bold" style={{ color: item.color }}>
                     ₡{item.price.toLocaleString()}
@@ -136,7 +138,7 @@ export function ManosasSection() {
                       color: item.color
                     } as React.CSSProperties}
                   >
-                    Agregar
+                    {t("Agregar")}
                   </motion.button>
                 </div>
               </div>

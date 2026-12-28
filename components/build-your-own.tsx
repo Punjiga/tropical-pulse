@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage, Translated } from "./language"
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Check, ChevronRight, ChevronLeft } from "lucide-react"
@@ -11,7 +12,7 @@ const bases = [
   { id: "almond", name: "Leche de Almendras", emoji: "🥛", price: 600 },
   { id: "yogurt", name: "Yogurt Griego", emoji: "🥄", price: 700 },
   { id: "oat", name: "Leche de Avena", emoji: "🌾", price: 550 },
-]
+] as const
 
 const fruits = [
   { id: "mango", name: "Mango", emoji: "🥭", price: 400 },
@@ -20,7 +21,7 @@ const fruits = [
   { id: "pineapple", name: "Piña", emoji: "🍍", price: 350 },
   { id: "blueberry", name: "Arándanos", emoji: "🫐", price: 500 },
   { id: "kiwi", name: "Kiwi", emoji: "🥝", price: 400 },
-]
+] as const
 
 const addons = [
   { id: "protein", name: "Proteína Whey", emoji: "💪", price: 800 },
@@ -29,16 +30,17 @@ const addons = [
   { id: "honey", name: "Miel Natural", emoji: "🍯", price: 350 },
   { id: "peanut", name: "Mantequilla de Maní", emoji: "🥜", price: 450 },
   { id: "ginger", name: "Jengibre", emoji: "🫚", price: 250 },
-]
+] as const
 
-const steps = ["Base", "Frutas", "Add-ons"]
+const steps = ["Base", "Frutas", "Extras"] as const
 
 export function BuildYourOwn() {
+  const { t } = useLanguage()
   const [currentStep, setCurrentStep] = useState(0)
   const [selectedBase, setSelectedBase] = useState<string | null>(null)
   const [selectedFruits, setSelectedFruits] = useState<string[]>([])
   const [selectedAddons, setSelectedAddons] = useState<string[]>([])
-  const { addItem, setIsOpen } = useCart()
+  const { addItem } = useCart()
   const { toast } = useToast()
 
   const calculatePrice = () => {
@@ -67,11 +69,11 @@ export function BuildYourOwn() {
 
   const handleAddToCart = () => {
     if (!selectedBase || selectedFruits.length === 0) {
-      toast({ title: "¡Falta algo!", description: "Selecciona una base y al menos una fruta.", variant: "destructive" })
+      toast({ title: t("¡Falta algo!"), description: <Translated phrase="Selecciona una base y al menos una fruta." />, variant: "destructive" })
       return
     }
 
-    const customName = `Custom: ${selectedFruits.map((id) => fruits.find((f) => f.id === id)?.emoji).join("")}`
+    const customName = selectedFruits.map((id) => fruits.find((f) => f.id === id)?.emoji).join("")
 
     addItem({
       id: `custom-${Date.now()}`,
@@ -91,8 +93,8 @@ export function BuildYourOwn() {
             🎨
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-base">¡Smoothie personalizado!</span>
-            <span className="text-sm text-foreground/80">Tu creación única ya está en el carrito.</span>
+            <span className="font-bold text-base"><Translated phrase="¡Smoothie personalizado!" /></span>
+            <span className="text-sm text-foreground/80"><Translated phrase="Tu creación única ya está en el carrito." /></span>
           </div>
         </div>
       ),
@@ -123,9 +125,9 @@ export function BuildYourOwn() {
           className="mb-12 text-center"
         >
           <h2 className="font-serif text-3xl font-bold text-foreground md:text-5xl">
-            Build Your <span className="text-destructive">Own</span>
+            {t("Arma el")} <span className="text-destructive">{t("tuyo")}</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-foreground/70">Crea tu smoothie perfecto en 3 simples pasos.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-foreground/70">{t("Crea tu smoothie perfecto en 3 simples pasos.")}</p>
         </motion.div>
 
         {/* Progress Steps */}
@@ -142,7 +144,7 @@ export function BuildYourOwn() {
               <span
                 className={`hidden font-medium sm:inline ${index <= currentStep ? "text-foreground" : "text-muted-foreground"}`}
               >
-                {step}
+                {t(step)}
               </span>
               {index < steps.length - 1 && <div className="h-0.5 w-8 bg-border" />}
             </div>
@@ -177,7 +179,7 @@ export function BuildYourOwn() {
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <h3 className="mb-6 text-center font-serif text-xl font-bold text-card-foreground">Elige tu Base</h3>
+                  <h3 className="mb-6 text-center font-serif text-xl font-bold text-card-foreground">{t("Elige tu Base")}</h3>
                   <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                     {bases.map((base) => (
                       <motion.button
@@ -191,7 +193,7 @@ export function BuildYourOwn() {
                         whileTap={{ scale: 0.97 }}
                       >
                         <span className="emoji-shadow mb-2 block text-4xl">{base.emoji}</span>
-                        <span className="block text-sm font-medium text-card-foreground">{base.name}</span>
+                        <span className="block text-sm font-medium text-card-foreground">{t(base.name)}</span>
                         <span className="text-xs text-muted-foreground">₡{base.price}</span>
                       </motion.button>
                     ))}
@@ -207,8 +209,8 @@ export function BuildYourOwn() {
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <h3 className="mb-2 text-center font-serif text-xl font-bold text-card-foreground">Elige tus Frutas</h3>
-                  <p className="mb-6 text-center text-sm text-muted-foreground">Máximo 3 frutas</p>
+                  <h3 className="mb-2 text-center font-serif text-xl font-bold text-card-foreground">{t("Elige tus Frutas")}</h3>
+                  <p className="mb-6 text-center text-sm text-muted-foreground">{t("Máximo 3 frutas")}</p>
                   <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                     {fruits.map((fruit) => {
                       const isSelected = selectedFruits.includes(fruit.id);
@@ -230,7 +232,7 @@ export function BuildYourOwn() {
                           whileTap={!isDisabled ? { scale: 0.97 } : {}}
                         >
                           <span className="emoji-shadow mb-2 block text-4xl">{fruit.emoji}</span>
-                          <span className="block text-sm font-medium text-card-foreground">{fruit.name}</span>
+                          <span className="block text-sm font-medium text-card-foreground">{t(fruit.name)}</span>
                           <span className="text-xs text-muted-foreground">₡{fruit.price}</span>
                         </motion.button>
                       );
@@ -247,8 +249,8 @@ export function BuildYourOwn() {
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <h3 className="mb-2 text-center font-serif text-xl font-bold text-card-foreground">Agrega Extras</h3>
-                  <p className="mb-6 text-center text-sm text-muted-foreground">Opcional - mejora tu smoothie</p>
+                  <h3 className="mb-2 text-center font-serif text-xl font-bold text-card-foreground">{t("Agrega Extras")}</h3>
+                  <p className="mb-6 text-center text-sm text-muted-foreground">{t("Opcional - mejora tu smoothie")}</p>
                   <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                     {addons.map((addon) => (
                       <motion.button
@@ -262,7 +264,7 @@ export function BuildYourOwn() {
                         whileTap={{ scale: 0.97 }}
                       >
                         <span className="emoji-shadow mb-2 block text-4xl">{addon.emoji}</span>
-                        <span className="block text-sm font-medium text-card-foreground">{addon.name}</span>
+                        <span className="block text-sm font-medium text-card-foreground">{t(addon.name)}</span>
                         <span className="text-xs text-muted-foreground">₡{addon.price}</span>
                       </motion.button>
                     ))}
@@ -274,38 +276,38 @@ export function BuildYourOwn() {
         </motion.div>
 
         {/* Navigation Buttons */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <motion.button
             onClick={() => setCurrentStep((prev) => Math.max(0, prev - 1))}
-            className={`flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 font-semibold transition-all ${currentStep === 0
+            className={`flex cursor-pointer items-center gap-2 rounded-full px-3 py-3 text-sm font-semibold sm:px-6 sm:text-base transition-all ${currentStep === 0
               ? "cursor-not-allowed bg-secondary/50 text-muted-foreground"
               : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
               }`}
             disabled={currentStep === 0}
           >
             <ChevronLeft className="h-5 w-5" />
-            Anterior
+            {t("Anterior")}
           </motion.button>
 
           {currentStep < 2 ? (
             <motion.button
               onClick={() => setCurrentStep((prev) => prev + 1)}
-              className={`flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 font-semibold transition-all ${canProceed()
+              className={`flex cursor-pointer items-center gap-2 rounded-full px-3 py-3 text-sm font-semibold sm:px-6 sm:text-base transition-all ${canProceed()
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "cursor-not-allowed bg-primary/50 text-primary-foreground/50"
                 }`}
               disabled={!canProceed()}
             >
-              Siguiente
+              {t("Siguiente")}
               <ChevronRight className="h-5 w-5" />
             </motion.button>
           ) : (
             <motion.button
               onClick={handleAddToCart}
-              className="btn-refreshing relative overflow-hidden flex cursor-pointer items-center gap-2 rounded-full border-2 border-accent bg-transparent px-6 py-3 font-semibold text-accent transition-all"
+              className="btn-refreshing relative overflow-hidden flex cursor-pointer items-center gap-2 rounded-full border-2 border-accent bg-transparent px-3 py-3 text-sm font-semibold sm:px-6 sm:text-base text-accent transition-all"
               style={{ "--fill-color": "#FDB927" } as React.CSSProperties}
             >
-              Agregar al Carrito 🎉
+              {t("Agregar al Carrito")} 🎉
             </motion.button>
           )}
         </div>

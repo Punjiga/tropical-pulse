@@ -1,14 +1,15 @@
 "use client"
 
+import { useLanguage } from "./language"
 import { motion } from "framer-motion"
 import { Instagram, Facebook, Twitter, MapPin, Phone, Mail } from "lucide-react"
 
 const navLinks = [
   { name: "Inicio", href: "#inicio" },
   { name: "Menú", href: "#menu" },
-  { name: "Build Your Own", href: "#build" },
+  { name: "Arma el tuyo", href: "#build" },
   { name: "Contacto", href: "#contacto" },
-]
+] as const
 
 const socialLinks = [
   { icon: Instagram, href: "https://srstudio.vercel.app", label: "Instagram" },
@@ -17,6 +18,7 @@ const socialLinks = [
 ]
 
 export function Footer() {
+  const { t } = useLanguage()
   return (
     <footer id="contacto" className="bg-foreground px-6 py-16 text-background">
       <div className="mx-auto max-w-7xl">
@@ -32,8 +34,7 @@ export function Footer() {
               <span>TROPICAL PULSE</span>
             </motion.a>
             <p className="mb-6 max-w-md text-background/70">
-              Los smoothies más frescos de Costa Rica. Ingredientes naturales, sabores tropicales y energía pura para tu
-              día.
+              {t("Los smoothies más frescos de Costa Rica. Ingredientes naturales, sabores tropicales y energía pura para tu día.")}
             </p>
             <div className="flex gap-4">
               {socialLinks.map((social) => (
@@ -55,16 +56,16 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className="mb-4 font-serif text-lg font-bold">Enlaces</h4>
+            <h4 className="mb-4 font-serif text-lg font-bold">{t("Enlaces")}</h4>
             <ul className="space-y-2">
               {navLinks.map((link) => (
-                <li key={link.name}>
+                <li key={link.href}>
                   <motion.a
                     href={link.href}
                     className="cursor-pointer text-background/70 transition-colors hover:text-background"
                     whileHover={{ x: 4 }}
                   >
-                    {link.name}
+                    {t(link.name)}
                   </motion.a>
                 </li>
               ))}
@@ -73,7 +74,7 @@ export function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="mb-4 font-serif text-lg font-bold">Contacto</h4>
+            <h4 className="mb-4 font-serif text-lg font-bold">{t("Contacto")}</h4>
             <ul className="space-y-3">
               <li className="flex items-center gap-3 text-background/70 transition-colors hover:text-background">
                 <MapPin className="h-5 w-5 shrink-0 text-primary" />
@@ -93,7 +94,7 @@ export function Footer() {
 
         {/* Bottom */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-background/20 pt-8 md:flex-row">
-          <p className="text-sm text-background/50">© 2026 Tropical Pulse. Todos los derechos reservados.</p>
+          <p className="text-sm text-background/50">© 2026 Tropical Pulse. {t("Todos los derechos reservados.")}</p>
           <motion.a
             href="https://srstudio.vercel.app"
             target="_blank"
@@ -101,7 +102,7 @@ export function Footer() {
             className="group cursor-pointer text-sm font-medium"
             whileHover={{ scale: 1.05 }}
           >
-            Realizado por <span className="animated-gradient-text font-bold group-hover:underline">SR STUDIO</span>
+            {t("Realizado por")} <span className="animated-gradient-text font-bold group-hover:underline">SR STUDIO</span>
           </motion.a>
         </div>
       </div>
